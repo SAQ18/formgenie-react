@@ -54,7 +54,11 @@ export function FormRenderer({
             ok = Number(state.values[f.name]) >= Number(rule.value);
           } else if (rule.type === "max") {
             ok = Number(state.values[f.name]) <= Number(rule.value);
-          } else if (rule.type === "pattern" && rule.value) {
+          } else if (
+            rule.type === "pattern" &&
+            rule.value &&
+            typeof rule.value === "string"
+          ) {
             const v = state.values[f.name] || "";
             ok = new RegExp(rule.value).test(v as string);
           } else if (rule.expr) {

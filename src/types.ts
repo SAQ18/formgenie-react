@@ -40,5 +40,5 @@ export interface ValidationRule {
   expr?: string;
   message?: string;
   type?: "required" | "min" | "max" | "pattern" | string;
-  value?: string;
+  value?: Primitive;
 }
