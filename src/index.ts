@@ -1,3 +1,3 @@
-export { FormRenderer } from "./FormRenderer";
-export { FieldRenderer } from "./FieldRenderer";
-export type { FormSchema, Primitive, GenericValue } from "./types";
+export { default as Form } from "./components/Form";
+export { default as FormField } from "./components/FormField";
+export type { FormSchema, Primitive, GenericValue } from "./components/types";

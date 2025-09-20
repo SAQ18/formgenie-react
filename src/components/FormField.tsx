@@ -7,7 +7,7 @@ interface FieldRendererProps {
   onChange: (value: Primitive) => void;
 }
 
-const FieldRenderer = ({ field, value, onChange }: FieldRendererProps) => {
+const FormField = ({ field, value, onChange }: FieldRendererProps) => {
   switch (field.type) {
     case "text":
     case "number":
@@ -97,4 +97,4 @@ const FieldRenderer = ({ field, value, onChange }: FieldRendererProps) => {
   }
 };
 
-export { FieldRenderer };
+export default FormField;

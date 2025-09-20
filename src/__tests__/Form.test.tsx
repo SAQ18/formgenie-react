@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { FormRenderer } from "../FormRenderer";
-import type { FormSchema } from "../types";
+import FormRenderer from "../components/Form";
+import type { FormSchema } from "../components/types";
 
 const basicSchema: FormSchema = {
   title: "Test Form",
@@ -125,5 +125,84 @@ describe("FormRenderer", () => {
     });
     await userEvent.click(screen.getByText("Submit"));
     expect(screen.getByText("Invalid email")).toBeInTheDocument();
+  });
+
+  it("handles complex visibility expressions", async () => {
+    const schema: FormSchema = {
+      title: "Complex Visibility",
+      description: "",
+      fields: [
+        {
+          name: "field1",
+          label: "Field 1",
+          type: "number",
+          visible: true,
+        },
+        {
+          name: "field2",
+          label: "Field 2",
+          type: "number",
+          visible: { expr: "$field1 > 10" },
+        },
+        {
+          name: "field3",
+          label: "Field 3",
+          type: "number",
+          visible: { expr: "$field2 < 20" },
+        },
+      ],
+      context: {},
+    };
+    render(<FormRenderer schema={schema} onSubmit={jest.fn()} />);
+
+    // Initially, only field1 is visible
+    expect(screen.getByLabelText("Field 1")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Field 2")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Field 3")).not.toBeInTheDocument();
+
+    // Enter value to show field2
+    await userEvent.type(screen.getByLabelText("Field 1"), "15", { delay: 1 });
+    expect(screen.getByLabelText("Field 2")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Field 3")).not.toBeInTheDocument();
+
+    // Enter value to show field3
+    await userEvent.type(screen.getByLabelText("Field 2"), "10", { delay: 1 });
+    expect(screen.getByLabelText("Field 3")).toBeInTheDocument();
+
+    // Change field2 to hide field3
+    await userEvent.clear(screen.getByLabelText("Field 2"));
+    await userEvent.type(screen.getByLabelText("Field 2"), "25", { delay: 1 });
+    expect(screen.queryByLabelText("Field 3")).not.toBeInTheDocument();
+  });
+
+  it("handles invalid visibility expressions gracefully", async () => {
+    const schema: FormSchema = {
+      title: "Invalid Visibility",
+      description: "",
+      fields: [
+        {
+          name: "field1",
+          label: "Field 1",
+          type: "number",
+          visible: true,
+        },
+        {
+          name: "field2",
+          label: "Field 2",
+          type: "number",
+          visible: { expr: "$field1 >> 10" }, // Invalid expression
+        },
+      ],
+      context: {},
+    };
+    render(<FormRenderer schema={schema} onSubmit={jest.fn()} />);
+
+    // Initially, only field1 is visible
+    expect(screen.getByLabelText("Field 1")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Field 2")).not.toBeInTheDocument();
+
+    // Enter value in field1, field2 should remain hidden due to invalid expr
+    await userEvent.type(screen.getByLabelText("Field 1"), "15", { delay: 1 });
+    expect(screen.queryByLabelText("Field 2")).not.toBeInTheDocument();
   });
 });
